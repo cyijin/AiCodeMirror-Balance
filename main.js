@@ -28,7 +28,7 @@ if (FORCE_SOFTWARE_RENDERING) {
   app.commandLine.appendSwitch('disable-gpu-compositing');
 }
 
-const BASE_URL = 'https://www.aicodemirror.ai';
+const BASE_URL = 'https://www.aicodemirror.net';
 const API_WALLET = `${BASE_URL}/api/wallet`;
 const API_SESSION = `${BASE_URL}/api/auth/session`;
 const API_APIKEYS = `${BASE_URL}/api/apikeys?page=1&pageSize=20&sortBy=createdAt&sortOrder=desc`;

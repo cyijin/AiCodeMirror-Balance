@@ -51,7 +51,7 @@ const previewState = {
   },
   announcement: {
     title: '【发票变更取消通知 && 最新 7 折券活动上线】',
-    url: 'https://www.aicodemirror.ai/dashboard/announcements'
+    url: 'https://www.aicodemirror.net/dashboard/announcements'
   },
   groups: [
     { key: 'claude', label: 'Claude' },
@@ -67,7 +67,7 @@ const previewState = {
     daysLeft: 188,
     account: '188****2026',
     inviteCode: 'AICM88',
-    inviteLink: 'https://www.aicodemirror.ai/register?inviteCode=AICM88',
+    inviteLink: 'https://www.aicodemirror.net/register?inviteCode=AICM88',
     apiKeys: [
       {
         name: '1',
