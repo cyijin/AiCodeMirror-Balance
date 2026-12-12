@@ -34,6 +34,7 @@ const API_SESSION = `${BASE_URL}/api/auth/session`;
 const API_APIKEYS = `${BASE_URL}/api/apikeys?page=1&pageSize=20&sortBy=createdAt&sortOrder=desc`;
 const API_PROFILE = `${BASE_URL}/api/user/profile`;
 const API_INVITE_INFO = `${BASE_URL}/api/user/invite/info`;
+const API_PRODUCTS = `${BASE_URL}/api/products`;
 const API_MODEL_PRICING = `${BASE_URL}/api/model-pricing`;
 const API_USAGE_CHART = `${BASE_URL}/api/user/usage/chart?granularity=hour`;
 const API_USAGE_TOKEN_STATS = `${BASE_URL}/api/user/usage/token-stats?granularity=hour`;
@@ -83,10 +84,11 @@ const TRAY_TITLE_MODES = [
 ];
 const WINDOW_BLUR_GUARD_MS = 240;
 const TRAY_CLICK_GUARD_MS = 220;
-const MODEL_PRODUCTS = [
+let modelProducts = [
   { key: 'claude', label: 'Claude', product: 'CLAUDECODE' },
   { key: 'codex', label: 'Codex', product: 'CODEX' },
-  { key: 'gemini', label: 'Gemini', product: 'GEMINI' }
+  { key: 'gemini', label: 'Gemini', product: 'GEMINI' },
+  { key: 'grok', label: 'Grok', product: 'GROK' }
 ];
 const REFRESH_OPTIONS = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
 
@@ -127,14 +129,14 @@ let lastAnnouncement = createEmptyAnnouncement();
 let lastUpdateCheck = createEmptyUpdateCheckState();
 
 function createEmptyModelPricing() {
-  return MODEL_PRODUCTS.reduce((acc, group) => {
+  return modelProducts.reduce((acc, group) => {
     acc[group.key] = null;
     return acc;
   }, {});
 }
 
 function createEmptyUsageStats() {
-  return MODEL_PRODUCTS.reduce((acc, group) => {
+  return modelProducts.reduce((acc, group) => {
     acc[group.key] = {
       consumed: null,
       recordCount: null,
@@ -370,12 +372,8 @@ function hasUsageData(stats) {
   ].some((value) => Number.isFinite(value));
 }
 
-function hasModelPricingData(rows) {
-  return Array.isArray(rows);
-}
-
 function buildModelMenuTemplate() {
-  return MODEL_PRODUCTS.map((group) => {
+  return modelProducts.map((group) => {
     const rows = lastModelPricing[group.key];
     const submenu = Array.isArray(rows) && rows.length
       ? rows.map((model) => buildReadonlyItem(formatModelLine(model)))
@@ -407,7 +405,7 @@ function buildUsageMenuTemplate() {
   return [
     buildReadonlyItem('统计维度: 小时'),
     { type: 'separator' },
-    ...MODEL_PRODUCTS.map((group) => ({
+    ...modelProducts.map((group) => ({
       label: group.label,
       submenu: buildUsageGroupTemplate(lastUsageStats[group.key])
     }))
@@ -485,7 +483,7 @@ function createPanelState() {
     refreshSeconds,
     isFetching,
     updateCheck: lastUpdateCheck,
-    groups: MODEL_PRODUCTS.map(({ key, label }) => ({ key, label })),
+    groups: modelProducts.map(({ key, label }) => ({ key, label })),
     accountData: lastAccountData,
     announcement: lastAnnouncement,
     modelPricing: lastModelPricing,
@@ -1081,68 +1079,54 @@ async function fetchLatestAnnouncement(commonHeaders) {
   return null;
 }
 
-async function fetchModelPricing(commonHeaders) {
-  const next = createEmptyModelPricing();
-  const rows = await Promise.all(MODEL_PRODUCTS.map(async (group) => {
-    const data = await fetchOptionalJson(
-      `${API_MODEL_PRICING}?product=${encodeURIComponent(group.product)}`,
-      commonHeaders
-    );
-    const items = Array.isArray(data?.data)
-      ? data.data
-        .filter((item) => item?.isActive !== false)
-        .sort((a, b) => Number(a?.sortOrder || 0) - Number(b?.sortOrder || 0))
-      : null;
-    return [group.key, items];
-  }));
-
-  for (const [key, items] of rows) {
-    next[key] = items;
+function updateProductData(catalog, pricing, chartData, tokenStats) {
+  if (Array.isArray(catalog?.data)) {
+    const groups = catalog.data
+      .filter((item) => typeof item?.code === 'string' && item.code.trim())
+      .map((item) => {
+        const product = item.code.trim();
+        const key = product === 'CLAUDECODE' ? 'claude' : product.toLowerCase();
+        return { key, label: item.displayName || product, product };
+      });
+    if (groups.length) modelProducts = groups;
   }
 
-  return next;
-}
+  const nextPricing = createEmptyModelPricing();
+  const nextUsage = createEmptyUsageStats();
+  for (const { key, product } of modelProducts) {
+    nextPricing[key] = Array.isArray(pricing?.data)
+      ? pricing.data
+        .filter((item) => item?.product === product && item.isActive !== false &&
+          typeof item.modelName === 'string' && /[^\s_]/.test(item.modelName))
+        .map((item) => ({ ...item, modelName: item.modelName.trim() }))
+        .sort((a, b) => Number(a.sortOrder || 0) - Number(b.sortOrder || 0))
+      : lastModelPricing[key] ?? null;
 
-async function fetchUsageStats(commonHeaders) {
-  const next = createEmptyUsageStats();
-  const [chartData, tokenStats] = await Promise.all([
-    fetchOptionalJson(API_USAGE_CHART, commonHeaders),
-    fetchOptionalJson(API_USAGE_TOKEN_STATS, commonHeaders)
-  ]);
-
-  if (Array.isArray(chartData?.chartData)) {
-    for (const group of MODEL_PRODUCTS) {
+    const usage = nextUsage[key];
+    if (lastUsageStats[key]) Object.assign(usage, lastUsageStats[key]);
+    if (Array.isArray(chartData?.chartData)) {
       const series = chartData.chartData.map((row) => {
-        const value = Number(row?.[group.key] || 0);
+        const value = Number(row?.products?.[product] ?? row?.[key] ?? 0);
         return Number.isFinite(value) ? value : 0;
       });
-      next[group.key].series = series;
-      next[group.key].consumed = series.reduce((sum, value) => sum + value, 0);
-      const trend = getUsageTrend(series);
-      next[group.key].trend = trend.trend;
-      next[group.key].trendDelta = trend.trendDelta;
+      usage.series = series;
+      usage.consumed = series.reduce((sum, value) => sum + value, 0);
+      Object.assign(usage, getUsageTrend(series));
+      const count = chartData.products?.[product] ?? chartData.recordCounts?.[key];
+      usage.recordCount = count != null && Number.isFinite(Number(count)) ? Number(count) : null;
+    }
+
+    const stats = tokenStats?.products?.[product] ?? tokenStats?.[key];
+    if (stats && typeof stats === 'object') {
+      usage.inputTokens = Number(stats.inputTokens || 0);
+      usage.outputTokens = Number(stats.outputTokens || 0);
+      usage.cacheCreationTokens = Number(stats.cacheCreationTokens || 0);
+      usage.cacheReadTokens = Number(stats.cacheReadTokens || 0);
     }
   }
-
-  if (chartData?.recordCounts && typeof chartData.recordCounts === 'object') {
-    for (const group of MODEL_PRODUCTS) {
-      const count = Number(chartData.recordCounts[group.key]);
-      next[group.key].recordCount = Number.isFinite(count) ? count : null;
-    }
-  }
-
-  for (const group of MODEL_PRODUCTS) {
-    const stats = tokenStats?.[group.key];
-    if (!stats || typeof stats !== 'object') continue;
-    next[group.key].inputTokens = Number(stats.inputTokens || 0);
-    next[group.key].outputTokens = Number(stats.outputTokens || 0);
-    next[group.key].cacheCreationTokens = Number(stats.cacheCreationTokens || 0);
-    next[group.key].cacheReadTokens = Number(stats.cacheReadTokens || 0);
-  }
-
-  return next;
+  lastModelPricing = nextPricing;
+  lastUsageStats = nextUsage;
 }
-
 
 function normalizeReleaseVersion(value) {
   return String(value || '')
@@ -1330,14 +1314,16 @@ async function fetchWalletBalance() {
 
     const walletRes = await ses.fetch(API_WALLET, { method: 'GET', headers: commonHeaders });
 
-    const [sessionData, keysData, profileData, inviteData, subWindow, modelPricing, usageStats, announcement] = await Promise.all([
+    const [sessionData, keysData, profileData, inviteData, subWindow, catalog, pricing, chartData, tokenStats, announcement] = await Promise.all([
       fetchOptionalJson(API_SESSION, commonHeaders),
       fetchOptionalJson(API_APIKEYS, commonHeaders),
       fetchOptionalJson(API_PROFILE, commonHeaders),
       fetchOptionalJson(API_INVITE_INFO, commonHeaders),
       fetchSubscriptionWindow(commonHeaders),
-      fetchModelPricing(commonHeaders),
-      fetchUsageStats(commonHeaders),
+      fetchOptionalJson(API_PRODUCTS, commonHeaders),
+      fetchOptionalJson(API_MODEL_PRICING, commonHeaders),
+      fetchOptionalJson(API_USAGE_CHART, commonHeaders),
+      fetchOptionalJson(API_USAGE_TOKEN_STATS, commonHeaders),
       fetchLatestAnnouncement(commonHeaders)
     ]);
 
@@ -1432,15 +1418,7 @@ async function fetchWalletBalance() {
       lastAnnouncement = announcement;
     }
 
-    for (const group of MODEL_PRODUCTS) {
-      if (hasModelPricingData(modelPricing[group.key])) {
-        lastModelPricing[group.key] = modelPricing[group.key];
-      }
-      if (hasUsageData(usageStats[group.key])) {
-        lastUsageStats[group.key] = usageStats[group.key];
-      }
-    }
-
+    updateProductData(catalog, pricing, chartData, tokenStats);
     updateTrayMenu();
   } catch (err) {
     lastBalanceText = '网络异常';

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./icon-master.png" width="92" alt="AICM Logo" />
 
-  <h1>AICM v2.1.1</h1>
+  <h1>AICM v2.2</h1>
 
   <p><strong>AiCodeMirror 桌面托盘余额助手</strong></p>
   <p>常驻 Windows 托盘 / macOS 菜单栏，快速查看余额、套餐、API Key 用量、模型消耗和公告。</p>
@@ -21,7 +21,8 @@
 | 能力 | 说明 |
 | --- | --- |
 | 余额速览 | 展示总余额、订阅余额、按量余额、套餐类型和剩余天数 |
-| 用量分析 | 按 `Claude` / `Codex` / `Gemini` 查看近 48 小时用量趋势、记录数和 Token 统计 |
+| 用量分析 | 按官网产品列表（含 Grok）查看近 48 小时用量趋势、记录数和 Token 统计 |
+| 支持模型 | 跟随官网产品列表更新，自动过滤空白和纯下划线的模型名 |
 | API Key 管理 | 聚合 API Key 消耗，支持快速跳转官网管理页 |
 | 公告入口 | 自动抓取最新公告标题，点击直达官网公告页 |
 | 邀请码 | 展示邀请码并支持一键复制邀请链接 |

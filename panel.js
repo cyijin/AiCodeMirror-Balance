@@ -40,7 +40,7 @@ const previewState = {
   themeColorHex: '#252b31',
   updateCheck: {
     status: 'idle',
-    currentVersion: '2.0.0',
+    currentVersion: '2.2.0',
     latestVersion: '',
     latestTag: '',
     releaseName: '',
@@ -56,7 +56,8 @@ const previewState = {
   groups: [
     { key: 'claude', label: 'Claude' },
     { key: 'codex', label: 'Codex' },
-    { key: 'gemini', label: 'Gemini' }
+    { key: 'gemini', label: 'Gemini' },
+    { key: 'grok', label: 'Grok' }
   ],
   accountData: {
     loggedIn: true,
@@ -102,7 +103,8 @@ const previewState = {
       { modelName: 'gemini-3.5-flash' },
       { modelName: 'gemini-3.1-pro-preview' },
       { modelName: 'gemini-2.5-pro' }
-    ]
+    ],
+    grok: [{ modelName: 'grok-4' }]
   },
   usageStats: {
     claude: {

@@ -1,6 +1,6 @@
 {
   "name": "windows-balance-demo",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "author": "Cute-chen",
   "homepage": "https://github.com/Cute-chen",
@@ -21,9 +21,9 @@
   },
   "build": {
     "appId": "com.aicodemirror.balance.tray",
-    "productName": "AICM v2.1",
+    "productName": "AICM v2.2",
     "copyright": "Copyright © Cute-chen",
-    "artifactName": "AICM-v2.1.1-${os}-${arch}.${ext}",
+    "artifactName": "AICM-v2.2-${os}-${arch}.${ext}",
     "files": [
       "main.js",
       "preload.js",
@@ -58,7 +58,7 @@
     "win": {
       "icon": "icon.ico",
       "publisherName": "Cute-chen",
-      "executableName": "AICM v2.1",
+      "executableName": "AICM v2.2",
       "target": [
         {
           "target": "nsis",
@@ -73,8 +73,8 @@
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico",
       "installerHeaderIcon": "icon.ico",
-      "shortcutName": "AICM v2.1",
-      "uninstallDisplayName": "AICM v2.1",
+      "shortcutName": "AICM v2.2",
+      "uninstallDisplayName": "AICM v2.2",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     }
