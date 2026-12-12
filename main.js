@@ -52,7 +52,7 @@ const DASHBOARD_ANNOUNCEMENTS_RSC_CANDIDATES = [
   `${DASHBOARD_ANNOUNCEMENTS_URL}?_rsc=8aq9o`,
   DASHBOARD_ANNOUNCEMENTS_URL
 ];
-const GITHUB_OWNER = 'Cute-chen';
+const GITHUB_OWNER = 'cyijin';
 const GITHUB_REPO = 'AiCodeMirror-Balance';
 const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`;
 const GITHUB_LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;

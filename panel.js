@@ -44,7 +44,7 @@ const previewState = {
     latestVersion: '',
     latestTag: '',
     releaseName: '',
-    releaseUrl: 'https://github.com/Cute-chen/AiCodeMirror-Balance/releases',
+    releaseUrl: 'https://github.com/cyijin/AiCodeMirror-Balance/releases',
     hasUpdate: false,
     checkedAt: null,
     error: ''

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./icon-master.png" width="92" alt="AICM Logo" />
 
-  <h1>AICM v2.1</h1>
+  <h1>AICM v2.1.1</h1>
 
   <p><strong>AiCodeMirror 桌面托盘余额助手</strong></p>
   <p>常驻 Windows 托盘 / macOS 菜单栏，快速查看余额、套餐、API Key 用量、模型消耗和公告。</p>
@@ -82,7 +82,7 @@
 
 ## 🚀 安装使用
 
-如果只是日常使用，不需要本地构建，直接前往仓库的 **[Releases 页面](https://github.com/Cute-chen/AiCodeMirror-Balance/releases)** 下载对应安装包即可。
+如果只是日常使用，不需要本地构建，直接前往仓库的 **[Releases 页面](https://github.com/cyijin/AiCodeMirror-Balance/releases)** 下载对应安装包即可。
 
 | 系统 | 安装包 | 说明 |
 | --- | --- | --- |
@@ -121,7 +121,7 @@
 - 启动后自动检查一次。
 - 运行中每 6 小时自动检查一次。
 - 也可以在主面板或右键菜单中手动点击「检查更新」。
-- 如果发现新 Release，按钮会变为「下载更新」，点击后打开 [GitHub Release 下载页](https://github.com/Cute-chen/AiCodeMirror-Balance/releases)。
+- 如果发现新 Release，按钮会变为「下载更新」，点击后打开 [GitHub Release 下载页](https://github.com/cyijin/AiCodeMirror-Balance/releases)。
 
 ## 🛠️ 本地开发
 

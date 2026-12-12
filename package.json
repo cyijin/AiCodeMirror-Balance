@@ -1,6 +1,6 @@
 {
   "name": "windows-balance-demo",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "author": "Cute-chen",
   "homepage": "https://github.com/Cute-chen",
@@ -23,7 +23,7 @@
     "appId": "com.aicodemirror.balance.tray",
     "productName": "AICM v2.1",
     "copyright": "Copyright © Cute-chen",
-    "artifactName": "AICM-v2.1-${os}-${arch}.${ext}",
+    "artifactName": "AICM-v2.1.1-${os}-${arch}.${ext}",
     "files": [
       "main.js",
       "preload.js",
